@@ -15,15 +15,23 @@ void displayMenu() {
     cout << "\n===== 图形绘制与面积周长计算系统 =====" << endl;
     cout << "1. 添加图形" << endl;
     cout << "2. 显示所有图形" << endl;
-    cout << "3. 计算所有图形总面积" << endl;
-    cout << "4. 计算所有图形总周长" << endl;
-    cout << "5. 修改图形" << endl;
-    cout << "6. 删除图形" << endl;
-    cout << "7. 从文件加载图形" << endl;
-    cout << "8. 按类型筛选图形" << endl;
-    cout << "9. 按面积区间筛选图形" << endl;
+    cout << "3. 从文件加载图形" << endl;
+    cout << "4. 按类型筛选图形" << endl;
+    cout << "5. 按面积区间筛选图形" << endl;
     cout << "0. 退出系统" << endl;
     cout << "=====================================" << endl;
+    cout << "请选择操作: ";
+}
+
+// 显示【显示图形】内部子菜单
+void displayShapeSubMenu() {
+    cout << "\n===== 图形操作子菜单 =====" << endl;
+    cout << "1. 计算所有图形总面积" << endl;
+    cout << "2. 计算所有图形总周长" << endl;
+    cout << "3. 修改图形" << endl;
+    cout << "4. 删除图形" << endl;
+    cout << "0. 返回主菜单" << endl;
+    cout << "==========================" << endl;
     cout << "请选择操作: ";
 }
 
@@ -66,10 +74,8 @@ void addCircle(vector<unique_ptr<Shape>>& shapes) {
 
             // 写入图形数量
             outFile << "1" << endl;
-
             // 写入圆形信息
             outFile << "0 " << radius << endl;
-
             outFile.close();
             cout << "圆形已成功保存到文件: " << filename << endl;
         }
@@ -105,13 +111,8 @@ void addRectangle(vector<unique_ptr<Shape>>& shapes) {
                 cout << "无法创建文件: " << filename << endl;
                 return;
             }
-
-            // 写入图形数量
             outFile << "1" << endl;
-
-            // 写入矩形信息
             outFile << "1 " << width << " " << height << endl;
-
             outFile.close();
             cout << "矩形已成功保存到文件: " << filename << endl;
         }
@@ -149,13 +150,8 @@ void addTriangle(vector<unique_ptr<Shape>>& shapes) {
                 cout << "无法创建文件: " << filename << endl;
                 return;
             }
-
-            // 写入图形数量
             outFile << "1" << endl;
-
-            // 写入三角形信息
             outFile << "2 " << side1 << " " << side2 << " " << side3 << endl;
-
             outFile.close();
             cout << "三角形已成功保存到文件: " << filename << endl;
         }
@@ -175,7 +171,6 @@ void displayAllShapes(const vector<unique_ptr<Shape>>& shapes) {
     for (size_t i = 0; i < shapes.size(); ++i) {
         cout << "\n图形 #" << (i + 1) << ": ";
 
-        // 根据图形类型直接显示带字符画的信息
         if (dynamic_cast<Circle*>(shapes[i].get())) {
             cout << "圆形○ - 半径: " << dynamic_cast<Circle*>(shapes[i].get())->getRadius() << endl;
             cout << "  面积: " << shapes[i]->getArea() << endl;
@@ -211,12 +206,10 @@ void calculateTotalArea(const vector<unique_ptr<Shape>>& shapes) {
         cout << "当前没有图形。" << endl;
         return;
     }
-
     double totalArea = 0.0;
     for (const auto& shape : shapes) {
         totalArea += shape->getArea();
     }
-
     cout << "所有图形的总面积为: " << totalArea << endl;
 }
 
@@ -226,12 +219,10 @@ void calculateTotalPerimeter(const vector<unique_ptr<Shape>>& shapes) {
         cout << "当前没有图形。" << endl;
         return;
     }
-
     double totalPerimeter = 0.0;
     for (const auto& shape : shapes) {
         totalPerimeter += shape->getPerimeter();
     }
-
     cout << "所有图形的总周长为: " << totalPerimeter << endl;
 }
 
@@ -242,8 +233,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
         return;
     }
 
-    displayAllShapes(shapes);
-
     int index;
     cout << "请输入要修改的图形序号: ";
     cin >> index;
@@ -252,10 +241,8 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
         cout << "无效的图形序号。" << endl;
         return;
     }
+    --index;
 
-    --index; // 转换为0-based索引
-
-    // 检查图形类型
     if (dynamic_cast<Circle*>(shapes[index].get())) {
         int choice;
         do {
@@ -266,8 +253,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
             cout << "=====================" << endl;
             cout << "请选择操作: ";
             cin >> choice;
-
-            // 清除输入缓冲区
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
             switch (choice) {
@@ -276,7 +261,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cout << "当前圆的半径为: " << dynamic_cast<Circle*>(shapes[index].get())->getRadius() << endl;
                     cout << "请输入新的半径: ";
                     cin >> radius;
-
                     try {
                         shapes[index] = make_unique<Circle>(radius);
                         cout << "圆形修改成功！" << endl;
@@ -291,7 +275,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cout << "当前圆的半径为: " << dynamic_cast<Circle*>(shapes[index].get())->getRadius() << endl;
                     cout << "请输入缩放因子: ";
                     cin >> factor;
-
                     try {
                         unique_ptr<Circle> circle = make_unique<Circle>(dynamic_cast<Circle*>(shapes[index].get())->getRadius());
                         circle->scale(factor);
@@ -321,8 +304,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
             cout << "=====================" << endl;
             cout << "请选择操作: ";
             cin >> choice;
-
-            // 清除输入缓冲区
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
             switch (choice) {
@@ -334,7 +315,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cout << "当前矩形的高度为: " << dynamic_cast<Rectangle*>(shapes[index].get())->getHeight() << endl;
                     cout << "请输入新的高度: ";
                     cin >> height;
-
                     try {
                         shapes[index] = make_unique<Rectangle>(width, height);
                         cout << "矩形修改成功！" << endl;
@@ -350,7 +330,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cout << "当前矩形的高度为: " << dynamic_cast<Rectangle*>(shapes[index].get())->getHeight() << endl;
                     cout << "请输入缩放因子: ";
                     cin >> factor;
-
                     try {
                         unique_ptr<Rectangle> rectangle = make_unique<Rectangle>(
                             dynamic_cast<Rectangle*>(shapes[index].get())->getWidth(),
@@ -370,7 +349,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cout << "当前矩形的旋转角度为: " << dynamic_cast<Rectangle*>(shapes[index].get())->getRotationAngle() << "°" << endl;
                     cout << "请输入旋转角度（度）: ";
                     cin >> angle;
-
                     try {
                         unique_ptr<Rectangle> rectangle = make_unique<Rectangle>(
                             dynamic_cast<Rectangle*>(shapes[index].get())->getWidth(),
@@ -404,14 +382,12 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
             cout << "=========================" << endl;
             cout << "请选择操作: ";
             cin >> choice;
-
-            // 清除输入缓冲区
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
             switch (choice) {
                 case 1: {
                     double side1, side2, side3;
-                    cout << "当前三角形的三条边长为: " 
+                    cout << "当前三角形的三条边长为: "
                          << dynamic_cast<Triangle*>(shapes[index].get())->getSide1() << ", "
                          << dynamic_cast<Triangle*>(shapes[index].get())->getSide2() << ", "
                          << dynamic_cast<Triangle*>(shapes[index].get())->getSide3() << endl;
@@ -421,7 +397,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cin >> side2;
                     cout << "请输入第三条边长: ";
                     cin >> side3;
-
                     try {
                         shapes[index] = make_unique<Triangle>(side1, side2, side3);
                         cout << "三角形修改成功！" << endl;
@@ -433,13 +408,12 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                 }
                 case 2: {
                     double factor;
-                    cout << "当前三角形的三条边长为: " 
+                    cout << "当前三角形的三条边长为: "
                          << dynamic_cast<Triangle*>(shapes[index].get())->getSide1() << ", "
                          << dynamic_cast<Triangle*>(shapes[index].get())->getSide2() << ", "
                          << dynamic_cast<Triangle*>(shapes[index].get())->getSide3() << endl;
                     cout << "请输入缩放因子: ";
                     cin >> factor;
-
                     try {
                         unique_ptr<Triangle> triangle = make_unique<Triangle>(
                             dynamic_cast<Triangle*>(shapes[index].get())->getSide1(),
@@ -460,7 +434,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cout << "当前三角形的旋转角度为: " << dynamic_cast<Triangle*>(shapes[index].get())->getRotationAngle() << "°" << endl;
                     cout << "请输入旋转角度（度）: ";
                     cin >> angle;
-
                     try {
                         unique_ptr<Triangle> triangle = make_unique<Triangle>(
                             dynamic_cast<Triangle*>(shapes[index].get())->getSide1(),
@@ -489,14 +462,12 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
     }
 }
 
-// 删除图形
+// 删除图形【已修改：不再自动打印图形列表】
 void deleteShape(vector<unique_ptr<Shape>>& shapes) {
     if (shapes.empty()) {
         cout << "当前没有图形。" << endl;
         return;
     }
-
-    displayAllShapes(shapes);
 
     int index;
     cout << "请输入要删除的图形序号: ";
@@ -506,19 +477,9 @@ void deleteShape(vector<unique_ptr<Shape>>& shapes) {
         cout << "无效的图形序号。" << endl;
         return;
     }
-
-    --index; // 转换为0-based索引
-
+    --index;
     shapes.erase(shapes.begin() + index);
     cout << "图形删除成功！" << endl;
-
-    // 显示删除后的图形列表
-    if (!shapes.empty()) {
-        cout << "删除后的图形列表:" << endl;
-        displayAllShapes(shapes);
-    } else {
-        cout << "所有图形已删除。" << endl;
-    }
 }
 
 // 保存图形到文件
@@ -527,39 +488,29 @@ void saveToFile(const vector<unique_ptr<Shape>>& shapes) {
         cout << "当前没有图形可保存。" << endl;
         return;
     }
-
     string filename;
     cout << "请输入要保存的文件名: ";
     cin >> filename;
-
     ofstream outFile(filename);
     if (!outFile) {
         cout << "无法创建文件: " << filename << endl;
         return;
     }
-
-    // 写入图形数量
     outFile << shapes.size() << endl;
-
-    // 遍历并写入每个图形的信息
     for (const auto& shape : shapes) {
         if (dynamic_cast<Circle*>(shape.get())) {
-            // 圆形：标记为0，然后写入半径
             outFile << "0 " << dynamic_cast<Circle*>(shape.get())->getRadius() << endl;
         } else if (dynamic_cast<Rectangle*>(shape.get())) {
-            // 矩形：标记为1，然后写入宽度、高度和旋转角度
             outFile << "1 " << dynamic_cast<Rectangle*>(shape.get())->getWidth()
                     << " " << dynamic_cast<Rectangle*>(shape.get())->getHeight()
                     << " " << dynamic_cast<Rectangle*>(shape.get())->getRotationAngle() << endl;
         } else if (dynamic_cast<Triangle*>(shape.get())) {
-            // 三角形：标记为2，然后写入三条边长和旋转角度
             outFile << "2 " << dynamic_cast<Triangle*>(shape.get())->getSide1()
                     << " " << dynamic_cast<Triangle*>(shape.get())->getSide2()
                     << " " << dynamic_cast<Triangle*>(shape.get())->getSide3()
                     << " " << dynamic_cast<Triangle*>(shape.get())->getRotationAngle() << endl;
         }
     }
-
     outFile.close();
     cout << "图形已成功保存到文件: " << filename << endl;
 }
@@ -569,39 +520,28 @@ void loadFromFile(vector<unique_ptr<Shape>>& shapes) {
     string filename;
     cout << "请输入要加载的文件名: ";
     cin >> filename;
-
     ifstream inFile(filename);
     if (!inFile) {
         cout << "无法打开文件: " << filename << endl;
         return;
     }
-
-    // 清空当前图形列表
     shapes.clear();
-
-    // 读取图形数量
     int count;
     inFile >> count;
-
-    // 检查文件格式是否正确
     if (inFile.fail()) {
         cout << "文件格式错误：无法读取图形数量。" << endl;
         inFile.close();
         return;
     }
-
-    // 读取每个图形的信息
     for (int i = 0; i < count; ++i) {
         int type;
         inFile >> type;
-
         if (inFile.fail()) {
             cout << "文件格式错误：无法读取图形类型。" << endl;
             break;
         }
-
         try {
-            if (type == 0) { // 圆形
+            if (type == 0) {
                 double radius;
                 inFile >> radius;
                 if (inFile.fail()) {
@@ -609,16 +549,13 @@ void loadFromFile(vector<unique_ptr<Shape>>& shapes) {
                     break;
                 }
                 shapes.push_back(make_unique<Circle>(radius));
-            } else if (type == 1) { // 矩形
+            } else if (type == 1) {
                 double width, height, rotationAngle = 0;
                 inFile >> width >> height;
-                if (inFile >> rotationAngle) {
-                    // 如果有旋转角度，读取它
-                } else {
-                    inFile.clear(); // 清除错误状态
-                    inFile.ignore(numeric_limits<streamsize>::max(), '\n'); // 忽略当前行剩余内容
+                if (!(inFile >> rotationAngle)) {
+                    inFile.clear();
+                    inFile.ignore(numeric_limits<streamsize>::max(), '\n');
                 }
-
                 if (inFile.fail()) {
                     cout << "文件格式错误：无法读取矩形尺寸。" << endl;
                     break;
@@ -626,16 +563,13 @@ void loadFromFile(vector<unique_ptr<Shape>>& shapes) {
                 unique_ptr<Rectangle> rect = make_unique<Rectangle>(width, height);
                 rect->setRotationAngle(rotationAngle);
                 shapes.push_back(move(rect));
-            } else if (type == 2) { // 三角形
+            } else if (type == 2) {
                 double side1, side2, side3, rotationAngle = 0;
                 inFile >> side1 >> side2 >> side3;
-                if (inFile >> rotationAngle) {
-                    // 如果有旋转角度，读取它
-                } else {
-                    inFile.clear(); // 清除错误状态
-                    inFile.ignore(numeric_limits<streamsize>::max(), '\n'); // 忽略当前行剩余内容
+                if (!(inFile >> rotationAngle)) {
+                    inFile.clear();
+                    inFile.ignore(numeric_limits<streamsize>::max(), '\n');
                 }
-
                 if (inFile.fail()) {
                     cout << "文件格式错误：无法读取三角形边长。" << endl;
                     break;
@@ -645,7 +579,6 @@ void loadFromFile(vector<unique_ptr<Shape>>& shapes) {
                 shapes.push_back(move(triangle));
             } else {
                 cout << "未知图形类型，跳过。" << endl;
-                // 读取当前行的剩余内容，避免影响下一个图形的读取
                 string line;
                 getline(inFile, line);
             }
@@ -654,7 +587,6 @@ void loadFromFile(vector<unique_ptr<Shape>>& shapes) {
             break;
         }
     }
-
     inFile.close();
     cout << "成功从文件加载 " << shapes.size() << " 个图形。" << endl;
 }
@@ -665,18 +597,14 @@ void filterByType(const vector<unique_ptr<Shape>>& shapes) {
         cout << "当前没有图形。" << endl;
         return;
     }
-
     cout << "\n===== 按类型筛选图形 =====" << endl;
     cout << "1. 圆形" << endl;
     cout << "2. 矩形" << endl;
     cout << "3. 三角形" << endl;
     cout << "请选择要筛选的图形类型: ";
-
     int choice;
     cin >> choice;
-
     cout << "\n筛选结果:" << endl;
-
     bool found = false;
     for (size_t i = 0; i < shapes.size(); ++i) {
         if ((choice == 1 && dynamic_cast<Circle*>(shapes[i].get())) ||
@@ -689,7 +617,6 @@ void filterByType(const vector<unique_ptr<Shape>>& shapes) {
             found = true;
         }
     }
-
     if (!found) {
         cout << "没有找到匹配的图形。" << endl;
     }
@@ -702,27 +629,22 @@ void filterByAreaRange(const vector<unique_ptr<Shape>>& shapes) {
         cout << "当前没有图形。" << endl;
         return;
     }
-
     double minArea, maxArea;
     cout << "请输入最小面积: ";
     cin >> minArea;
     cout << "请输入最大面积: ";
     cin >> maxArea;
-
     cout << "\n===== 筛选结果 =====" << endl;
-
     bool found = false;
     for (size_t i = 0; i < shapes.size(); ++i) {
         double area = shapes[i]->getArea();
         if (area >= minArea && area <= maxArea) {
             cout << "\n图形 #" << (i + 1) << ":" << endl;
             shapes[i]->display();
-            cout << "\nUnicode字符画:" << endl;
             shapes[i]->drawAscii();
             found = true;
         }
     }
-
     if (!found) {
         cout << "没有找到匹配的图形。" << endl;
     }
@@ -736,8 +658,6 @@ int main() {
     while (true) {
         displayMenu();
         cin >> choice;
-
-        // 清除输入缓冲区
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
         switch (choice) {
@@ -746,69 +666,60 @@ int main() {
                 do {
                     displayAddMenu();
                     cin >> addChoice;
-
-                    // 清除输入缓冲区
                     cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
                     switch (addChoice) {
-                        case 1:
-                            addCircle(shapes);
-                            break;
-                        case 2:
-                            addRectangle(shapes);
-                            break;
-                        case 3:
-                            addTriangle(shapes);
-                            break;
+                        case 1: addCircle(shapes); break;
+                        case 2: addRectangle(shapes); break;
+                        case 3: addTriangle(shapes); break;
+                        case 0: cout << "返回主菜单..." << endl; break;
+                        default: cout << "无效的选择，请重试。" << endl;
+                    }
+                } while (addChoice != 0);
+                continue;
+            }
+            case 2: { // 显示所有图形 + 子菜单
+                int subChoice;
+                do {
+                    displayAllShapes(shapes);
+                    displayShapeSubMenu();
+                    cin >> subChoice;
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    switch (subChoice) {
+                        case 1: calculateTotalArea(shapes); break;
+                        case 2: calculateTotalPerimeter(shapes); break;
+                        case 3: modifyShape(shapes); break;
+                        case 4: deleteShape(shapes); break;
                         case 0:
                             cout << "返回主菜单..." << endl;
                             break;
-                        default:
-                            cout << "无效的选择，请重试。" << endl;
+                        default: cout << "无效的选择，请重试。" << endl;
                     }
-                } while (addChoice != 0);
-
-                // 如果用户选择返回主菜单，不显示"按Enter键继续"
-                if (addChoice == 0) {
-                    continue;
-                }
+                    // 只有不是0的时候才暂停，选0直接跳出循环回主菜单
+                    if (subChoice != 0) {
+                        cout << "\n按Enter键继续子菜单...";
+                        cin.get();
+                    }
+                } while (subChoice != 0);
                 break;
             }
-            case 2: // 显示所有图形
-                displayAllShapes(shapes);
-                break;
-            case 3: // 计算所有图形总面积
-                calculateTotalArea(shapes);
-                break;
-            case 4: // 计算所有图形总周长
-                calculateTotalPerimeter(shapes);
-                break;
-            case 5: // 修改图形
-                modifyShape(shapes);
-                break;
-            case 6: // 删除图形
-                deleteShape(shapes);
-                break;
-            case 7: // 从文件加载图形
+            case 3: // 从文件加载
                 loadFromFile(shapes);
                 break;
-            case 8: // 按类型筛选图形
+            case 4: // 按类型筛选
                 filterByType(shapes);
                 break;
-            case 9: // 按面积区间筛选图形
+            case 5: // 按面积筛选
                 filterByAreaRange(shapes);
                 break;
-            case 0: // 退出系统
+            case 0: // 退出
                 cout << "感谢使用图形绘制与面积周长计算系统，再见！" << endl;
                 return 0;
             default:
                 cout << "无效的选择，请重试。" << endl;
         }
 
-        // 添加暂停，让用户有时间查看结果
         cout << "\n按Enter键继续...";
         cin.get();
     }
-
     return 0;
 }
