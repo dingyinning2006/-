@@ -233,6 +233,7 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
         return;
     }
 
+   
     int index;
     cout << "请输入要修改的图形序号: ";
     cin >> index;
