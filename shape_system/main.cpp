@@ -66,16 +66,53 @@ void addCircle(vector<unique_ptr<Shape>>& shapes) {
             cout << "请输入要保存的文件名: ";
             cin >> filename;
 
+            vector<unique_ptr<Shape>> fileShapes;
+            // 读取原有文件内图形
+            ifstream inFile(filename);
+            if (inFile.is_open()) {
+                int cnt;
+                inFile >> cnt;
+                for(int i=0;i<cnt;i++){
+                    int type;
+                    inFile >> type;
+                    if(type == 0){
+                        double r;
+                        inFile >> r;
+                        fileShapes.push_back(make_unique<Circle>(r));
+                    }else if(type == 1){
+                        double w,h,rot=0;
+                        inFile >> w >> h >> rot;
+                        auto p = make_unique<Rectangle>(w,h);
+                        p->setRotationAngle(rot);
+                        fileShapes.push_back(move(p));
+                    }else if(type == 2){
+                        double s1,s2,s3,rot=0;
+                        inFile >> s1 >> s2 >> s3 >> rot;
+                        auto p = make_unique<Triangle>(s1,s2,s3);
+                        p->setRotationAngle(rot);
+                        fileShapes.push_back(move(p));
+                    }
+                }
+                inFile.close();
+            }
+            // 把刚新增的圆形加入读取出来的集合
+            fileShapes.push_back(make_unique<Circle>(radius));
+            // 整体重写文件（兼容原有格式，实现追加效果）
             ofstream outFile(filename);
             if (!outFile) {
                 cout << "无法创建文件: " << filename << endl;
                 return;
             }
-
-            // 写入图形数量
-            outFile << "1" << endl;
-            // 写入圆形信息
-            outFile << "0 " << radius << endl;
+            outFile << fileShapes.size() << endl;
+            for(auto& s : fileShapes){
+                if(auto* c = dynamic_cast<Circle*>(s.get())){
+                    outFile << "0 " << c->getRadius() << endl;
+                }else if(auto* r = dynamic_cast<Rectangle*>(s.get())){
+                    outFile << "1 " << r->getWidth() << " " << r->getHeight() << " " << r->getRotationAngle() << endl;
+                }else if(auto* t = dynamic_cast<Triangle*>(s.get())){
+                    outFile << "2 " << t->getSide1() << " " << t->getSide2() << " " << t->getSide3() << " " << t->getRotationAngle() << endl;
+                }
+            }
             outFile.close();
             cout << "圆形已成功保存到文件: " << filename << endl;
         }
@@ -106,13 +143,50 @@ void addRectangle(vector<unique_ptr<Shape>>& shapes) {
             cout << "请输入要保存的文件名: ";
             cin >> filename;
 
+            vector<unique_ptr<Shape>> fileShapes;
+            ifstream inFile(filename);
+            if (inFile.is_open()) {
+                int cnt;
+                inFile >> cnt;
+                for(int i=0;i<cnt;i++){
+                    int type;
+                    inFile >> type;
+                    if(type == 0){
+                        double r;
+                        inFile >> r;
+                        fileShapes.push_back(make_unique<Circle>(r));
+                    }else if(type == 1){
+                        double w,h,rot=0;
+                        inFile >> w >> h >> rot;
+                        auto p = make_unique<Rectangle>(w,h);
+                        p->setRotationAngle(rot);
+                        fileShapes.push_back(move(p));
+                    }else if(type == 2){
+                        double s1,s2,s3,rot=0;
+                        inFile >> s1 >> s2 >> s3 >> rot;
+                        auto p = make_unique<Triangle>(s1,s2,s3);
+                        p->setRotationAngle(rot);
+                        fileShapes.push_back(move(p));
+                    }
+                }
+                inFile.close();
+            }
+            fileShapes.push_back(make_unique<Rectangle>(width, height));
             ofstream outFile(filename);
             if (!outFile) {
                 cout << "无法创建文件: " << filename << endl;
                 return;
             }
-            outFile << "1" << endl;
-            outFile << "1 " << width << " " << height << endl;
+            outFile << fileShapes.size() << endl;
+            for(auto& s : fileShapes){
+                if(auto* c = dynamic_cast<Circle*>(s.get())){
+                    outFile << "0 " << c->getRadius() << endl;
+                }else if(auto* r = dynamic_cast<Rectangle*>(s.get())){
+                    outFile << "1 " << r->getWidth() << " " << r->getHeight() << " " << r->getRotationAngle() << endl;
+                }else if(auto* t = dynamic_cast<Triangle*>(s.get())){
+                    outFile << "2 " << t->getSide1() << " " << t->getSide2() << " " << t->getSide3() << " " << t->getRotationAngle() << endl;
+                }
+            }
             outFile.close();
             cout << "矩形已成功保存到文件: " << filename << endl;
         }
@@ -145,13 +219,50 @@ void addTriangle(vector<unique_ptr<Shape>>& shapes) {
             cout << "请输入要保存的文件名: ";
             cin >> filename;
 
+            vector<unique_ptr<Shape>> fileShapes;
+            ifstream inFile(filename);
+            if (inFile.is_open()) {
+                int cnt;
+                inFile >> cnt;
+                for(int i=0;i<cnt;i++){
+                    int type;
+                    inFile >> type;
+                    if(type == 0){
+                        double r;
+                        inFile >> r;
+                        fileShapes.push_back(make_unique<Circle>(r));
+                    }else if(type == 1){
+                        double w,h,rot=0;
+                        inFile >> w >> h >> rot;
+                        auto p = make_unique<Rectangle>(w,h);
+                        p->setRotationAngle(rot);
+                        fileShapes.push_back(move(p));
+                    }else if(type == 2){
+                        double s1,s2,s3,rot=0;
+                        inFile >> s1 >> s2 >> s3 >> rot;
+                        auto p = make_unique<Triangle>(s1,s2,s3);
+                        p->setRotationAngle(rot);
+                        fileShapes.push_back(move(p));
+                    }
+                }
+                inFile.close();
+            }
+            fileShapes.push_back(make_unique<Triangle>(side1, side2, side3));
             ofstream outFile(filename);
             if (!outFile) {
                 cout << "无法创建文件: " << filename << endl;
                 return;
             }
-            outFile << "1" << endl;
-            outFile << "2 " << side1 << " " << side2 << " " << side3 << endl;
+            outFile << fileShapes.size() << endl;
+            for(auto& s : fileShapes){
+                if(auto* c = dynamic_cast<Circle*>(s.get())){
+                    outFile << "0 " << c->getRadius() << endl;
+                }else if(auto* r = dynamic_cast<Rectangle*>(s.get())){
+                    outFile << "1 " << r->getWidth() << " " << r->getHeight() << " " << r->getRotationAngle() << endl;
+                }else if(auto* t = dynamic_cast<Triangle*>(s.get())){
+                    outFile << "2 " << t->getSide1() << " " << t->getSide2() << " " << t->getSide3() << " " << t->getRotationAngle() << endl;
+                }
+            }
             outFile.close();
             cout << "三角形已成功保存到文件: " << filename << endl;
         }
@@ -233,7 +344,6 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
         return;
     }
 
-   
     int index;
     cout << "请输入要修改的图形序号: ";
     cin >> index;
@@ -333,8 +443,8 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cin >> factor;
                     try {
                         unique_ptr<Rectangle> rectangle = make_unique<Rectangle>(
-                            dynamic_cast<Rectangle*>(shapes[index].get())->getWidth(),
-                            dynamic_cast<Rectangle*>(shapes[index].get())->getHeight()
+                                dynamic_cast<Rectangle*>(shapes[index].get())->getWidth(),
+                                dynamic_cast<Rectangle*>(shapes[index].get())->getHeight()
                         );
                         rectangle->scale(factor);
                         shapes[index] = move(rectangle);
@@ -352,8 +462,8 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cin >> angle;
                     try {
                         unique_ptr<Rectangle> rectangle = make_unique<Rectangle>(
-                            dynamic_cast<Rectangle*>(shapes[index].get())->getWidth(),
-                            dynamic_cast<Rectangle*>(shapes[index].get())->getHeight()
+                                dynamic_cast<Rectangle*>(shapes[index].get())->getWidth(),
+                                dynamic_cast<Rectangle*>(shapes[index].get())->getHeight()
                         );
                         rectangle->setRotationAngle(dynamic_cast<Rectangle*>(shapes[index].get())->getRotationAngle());
                         rectangle->rotate(angle);
@@ -417,9 +527,9 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cin >> factor;
                     try {
                         unique_ptr<Triangle> triangle = make_unique<Triangle>(
-                            dynamic_cast<Triangle*>(shapes[index].get())->getSide1(),
-                            dynamic_cast<Triangle*>(shapes[index].get())->getSide2(),
-                            dynamic_cast<Triangle*>(shapes[index].get())->getSide3()
+                                dynamic_cast<Triangle*>(shapes[index].get())->getSide1(),
+                                dynamic_cast<Triangle*>(shapes[index].get())->getSide2(),
+                                dynamic_cast<Triangle*>(shapes[index].get())->getSide3()
                         );
                         triangle->scale(factor);
                         shapes[index] = move(triangle);
@@ -437,9 +547,9 @@ void modifyShape(vector<unique_ptr<Shape>>& shapes) {
                     cin >> angle;
                     try {
                         unique_ptr<Triangle> triangle = make_unique<Triangle>(
-                            dynamic_cast<Triangle*>(shapes[index].get())->getSide1(),
-                            dynamic_cast<Triangle*>(shapes[index].get())->getSide2(),
-                            dynamic_cast<Triangle*>(shapes[index].get())->getSide3()
+                                dynamic_cast<Triangle*>(shapes[index].get())->getSide1(),
+                                dynamic_cast<Triangle*>(shapes[index].get())->getSide2(),
+                                dynamic_cast<Triangle*>(shapes[index].get())->getSide3()
                         );
                         triangle->setRotationAngle(dynamic_cast<Triangle*>(shapes[index].get())->getRotationAngle());
                         triangle->rotate(angle);
